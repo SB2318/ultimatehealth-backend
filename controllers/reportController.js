@@ -578,7 +578,15 @@ module.exports.convictRequestToRestoreContent = expressAsyncHandler(
         return res.status(400).json({ message: "Convict or report not found" });
       }
 
-      if (report.convictId !== convict.id) {
+      // report.convictId is a Mongoose ObjectId whereas convict.id is a hex string;
+      // compare ObjectIds cleanly instead of ObjectId !== string.
+      const isMatchingConvict =
+        report.convictId &&
+        (typeof report.convictId.equals === "function"
+          ? report.convictId.equals(convict._id)
+          : String(report.convictId) === String(convict._id));
+
+      if (!isMatchingConvict) {
         return res.status(400).json({ message: "Convict does not match report" });
       }
       if (report.commentId) {
