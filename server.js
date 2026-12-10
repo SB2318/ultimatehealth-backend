@@ -23,6 +23,7 @@ const glossaryRoutes = require('./routes/glossaryRoutes');
 const wellnessRoutes = require('./routes/wellnessRoute');
 const careTeamRoutes = require('./routes/careTeamRoutes');
 const healthResourceRoutes = require('./routes/healthResourceRoutes');
+const resourcePlacementRoutes = require('./routes/resourcePlacementRoutes');
 require('./controllers/commentController');
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./swagger');
@@ -64,6 +65,7 @@ app.use("/api/glossary", glossaryRoutes);
 app.use("/api/wellness", wellnessRoutes);
 app.use("/api/care-team", careTeamRoutes);
 app.use("/api/v1/health-resources", healthResourceRoutes);
+app.use("/api/v1/resource-placements", resourcePlacementRoutes);
 
 // Swagger
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
