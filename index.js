@@ -55,6 +55,7 @@ const healthResourceRoutes = require('./routes/healthResourceRoutes');
 const resourceIntelligencePublicRoutes = require('./modules/resource-intelligence/routes/resourcePublicRoutes');
 const resourceIntelligenceAdminRoutes = require('./modules/resource-intelligence/routes/resourceAdminRoutes');
 const { startScheduledJobs } = require('./modules/resource-intelligence/services/jobQueueService');
+const resourcePlacementRoutes = require('./routes/resourcePlacementRoutes');
 const { publishSocialNotificationEvent, publishBroadcastNotificationEvent, NOTIFICATION_EVENT_TYPES } = require('./services/mqueue/producers/notificationProducer');
 const { verifyAnyToken, verifyRefreshToken } = require("./services/security/tokenService");
 const swaggerUi = require('swagger-ui-express');
@@ -149,6 +150,7 @@ app.use("/api/v1/health-resources", healthResourceRoutes);
 app.use("/api/v1/resources", resourceIntelligencePublicRoutes);
 app.use("/api/v1/admin", resourceIntelligenceAdminRoutes);
 startScheduledJobs();
+app.use("/api/v1/resource-placements", resourcePlacementRoutes);
 
 // Swagger
 //app.use('/docs/swagger.json', express.static('./swagger.json'));
