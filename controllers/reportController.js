@@ -179,7 +179,8 @@ module.exports.submitReport = expressAsyncHandler(
       if (commentId) {
         comment = await Comment.findById(commentId);
 
-        if (!comment || !comment.is_removed) {
+        // Only missing or already-removed comments are unavailable; active comments have is_removed === false.
+        if (!comment || comment.is_removed) {
           return res.status(404).json({ message: "Comment not found." });
         }
       }
