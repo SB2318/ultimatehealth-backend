@@ -217,7 +217,8 @@ const getAdminPlacements = async (req, res) => {
             count: placements.length,
             total,
             page: pageNum,
-            totalPages: Math.ceil(total / limitNum),
+            limit: limitNum,
+            totalPages: Math.ceil(total / limitNum) || 1,
             data: placements,
         });
     } catch (err) {

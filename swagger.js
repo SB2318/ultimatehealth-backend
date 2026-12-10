@@ -805,7 +805,7 @@ const options = {
       }
     }
   },
-  apis: ['./routes/*.js', './routes/healthResourceRoutes.js'],
+  apis: ['./routes/*.js', './routes/healthResourceRoutes.js', './routes/resourcePlacementRoutes.js'],
 };
 
 

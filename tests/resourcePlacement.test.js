@@ -224,11 +224,12 @@ describe('ResourcePlacement API & Model (#32)', () => {
             const sortMock = jest.fn().mockReturnValue({ lean: leanMock });
             const populateMock = jest.fn().mockReturnValue({ sort: sortMock });
             const selectMock = jest.fn().mockReturnValue({ populate: populateMock });
-            return jest.spyOn(ResourcePlacement, 'find').mockReturnValue({ select: selectMock });
+            const spy = jest.spyOn(ResourcePlacement, 'find').mockReturnValue({ select: selectMock });
+            return { spy, sortMock };
         }
 
         it('filters out archived/expired/unverified resources, enforces displayLimit, and strips admin metadata', async () => {
-            const findSpy = mockPlacementQuery([
+            const { spy: findSpy, sortMock } = mockPlacementQuery([
                 {
                     _id: new mongoose.Types.ObjectId(),
                     name: 'homepage_banner',
@@ -326,11 +327,23 @@ describe('ResourcePlacement API & Model (#32)', () => {
             expect(res.body.data[0].updatedBy).toBeUndefined();
             expect(res.body.data[0].resource.status).toBeUndefined();
 
+            // Verify scheduling bounds, active status filter, and priority sort order
+            expect(findSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    name: 'homepage_banner',
+                    status: 'active',
+                    placementType: 'public_interest',
+                    startDate: { $lte: expect.any(Date) },
+                    $or: [{ endDate: null }, { endDate: { $gt: expect.any(Date) } }],
+                })
+            );
+            expect(sortMock).toHaveBeenCalledWith({ priority: -1, createdAt: -1 });
+
             findSpy.mockRestore();
         });
 
         it('returns empty array when no eligible active placement exists', async () => {
-            const findSpy = mockPlacementQuery([]);
+            const { spy: findSpy } = mockPlacementQuery([]);
             const res = await request(app).get('/api/v1/resource-placements/unknown_slot');
 
             expect(res.statusCode).toBe(200);
