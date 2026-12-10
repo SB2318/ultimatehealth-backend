@@ -77,6 +77,7 @@ describe('reportController.convictRequestToRestoreContent (#21)', () => {
     Article.findOne.mockResolvedValue({ _id: 42, title: 'Preventive Care Guide' });
 
     const req = {
+      userId: convictObjectId.toHexString(),
       body: {
         convict_id: convictObjectId.toHexString(),
         convict_statement: 'Updated citations and medical disclaimers.',
@@ -93,6 +94,103 @@ describe('reportController.convictRequestToRestoreContent (#21)', () => {
     expect(publishAccountModerationEmailEvent).toHaveBeenCalledTimes(1);
     expect(res.status).toHaveBeenCalledWith(200);
     expect(res.json).toHaveBeenCalledWith({ message: 'Request sent' });
+  });
+
+  it('succeeds via String(...) fallback when report.convictId is a plain string matching convict._id', async () => {
+    const convictObjectId = new mongoose.Types.ObjectId();
+    const convict = {
+      _id: convictObjectId,
+      id: convictObjectId.toHexString(),
+      email: 'author@example.com',
+    };
+    const report = {
+      _id: new mongoose.Types.ObjectId(),
+      convictId: convictObjectId.toHexString(),
+      articleId: 42,
+      commentId: null,
+      save: jest.fn().mockResolvedValue(true),
+    };
+
+    User.findOne.mockResolvedValue(convict);
+    ReportAction.findOne.mockResolvedValue(report);
+    Article.findOne.mockResolvedValue({ _id: 42, title: 'Preventive Care Guide' });
+
+    const req = {
+      userId: convictObjectId.toHexString(),
+      body: {
+        convict_id: convictObjectId.toHexString(),
+        convict_statement: 'Added clinical disclaimer.',
+        report_id: report._id.toHexString(),
+      },
+    };
+    const res = createMockRes();
+
+    await convictRequestToRestoreContent(req, res, jest.fn());
+
+    expect(report.save).toHaveBeenCalledTimes(1);
+    expect(res.status).toHaveBeenCalledWith(200);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Request sent' });
+  });
+
+  it('rejects malformed convict_id or report_id with 400 before hitting DB', async () => {
+    const validId = new mongoose.Types.ObjectId().toHexString();
+    const req = {
+      userId: validId,
+      body: {
+        convict_id: 'not-an-objectid',
+        convict_statement: 'Please restore.',
+        report_id: validId,
+      },
+    };
+    const res = createMockRes();
+
+    await convictRequestToRestoreContent(req, res, jest.fn());
+
+    expect(User.findOne).not.toHaveBeenCalled();
+    expect(ReportAction.findOne).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(400);
+    expect(res.json).toHaveBeenCalledWith({ message: 'Invalid convict id or report id' });
+
+    jest.clearAllMocks();
+    const reqBadReport = {
+      userId: validId,
+      body: {
+        convict_id: validId,
+        convict_statement: 'Please restore.',
+        report_id: 'bad-report-id',
+      },
+    };
+    const resBadReport = createMockRes();
+
+    await convictRequestToRestoreContent(reqBadReport, resBadReport, jest.fn());
+
+    expect(User.findOne).not.toHaveBeenCalled();
+    expect(resBadReport.status).toHaveBeenCalledWith(400);
+    expect(resBadReport.json).toHaveBeenCalledWith({ message: 'Invalid convict id or report id' });
+  });
+
+  it('enforces ownership and returns 403 when authenticated req.userId does not match convict_id', async () => {
+    const authenticatedUserId = new mongoose.Types.ObjectId().toHexString();
+    const anotherConvictId = new mongoose.Types.ObjectId().toHexString();
+
+    const req = {
+      userId: authenticatedUserId,
+      body: {
+        convict_id: anotherConvictId,
+        convict_statement: 'Hijacking restore request.',
+        report_id: new mongoose.Types.ObjectId().toHexString(),
+      },
+    };
+    const res = createMockRes();
+
+    await convictRequestToRestoreContent(req, res, jest.fn());
+
+    expect(User.findOne).not.toHaveBeenCalled();
+    expect(ReportAction.findOne).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
+    expect(res.json).toHaveBeenCalledWith({
+      message: 'Forbidden: You can only request restoration for your own report',
+    });
   });
 
   it('rejects when report.convictId belongs to a different user', async () => {
@@ -113,6 +211,7 @@ describe('reportController.convictRequestToRestoreContent (#21)', () => {
     });
 
     const req = {
+      userId: convictObjectId.toHexString(),
       body: {
         convict_id: convictObjectId.toHexString(),
         convict_statement: 'Please restore.',

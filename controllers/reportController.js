@@ -1,5 +1,6 @@
 
 require('dotenv').config();
+const mongoose = require('mongoose');
 const expressAsyncHandler = require("express-async-handler");
 const { ReportAction, reportActionEnum } = require("../models/admin/reportActionSchema");
 const Reason = require("../models/reasonSchema");
@@ -566,6 +567,17 @@ module.exports.convictRequestToRestoreContent = expressAsyncHandler(
 
     if (!convict_id || !convict_statement || !report_id) {
       return res.status(400).json({ message: "Convict id, convict statement and report id are required" });
+    }
+
+    if (
+      !mongoose.Types.ObjectId.isValid(convict_id) ||
+      !mongoose.Types.ObjectId.isValid(report_id)
+    ) {
+      return res.status(400).json({ message: "Invalid convict id or report id" });
+    }
+
+    if (!req.userId || String(req.userId) !== String(convict_id)) {
+      return res.status(403).json({ message: "Forbidden: You can only request restoration for your own report" });
     }
 
     try {
