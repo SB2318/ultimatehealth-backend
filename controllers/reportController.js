@@ -618,15 +618,19 @@ module.exports.getAllReportsAgainstConvict = expressAsyncHandler(
 
     try {
 
+      // ReportAction stores moderation outcomes on `action_taken` (no `status` field exists in schema).
       const reports = await ReportAction.find({
-        convictId: req.userId, status: {
-          $in: [reportActionEnum.RESOLVED,
-          reportActionEnum.DISMISSED,
-          reportActionEnum.IGNORE,
-          reportActionEnum.WARN_CONVICT,
-          reportActionEnum.REMOVE_CONTENT,
-          reportActionEnum.BLOCK_CONVICT]
-        }
+        convictId: req.userId,
+        action_taken: {
+          $in: [
+            reportActionEnum.RESOLVED,
+            reportActionEnum.DISMISSED,
+            reportActionEnum.IGNORE,
+            reportActionEnum.WARN_CONVICT,
+            reportActionEnum.REMOVE_CONTENT,
+            reportActionEnum.BLOCK_CONVICT,
+          ],
+        },
       }).populate({
         path: 'reasonId',
         select: 'reason',
