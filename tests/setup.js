@@ -12,6 +12,9 @@ jest.mock('../config/database', () => ({
   dbConnect: jest.fn()
 }));
 
+// Mock Firebase so CI doesn't require gitignored firebase-admin-sdk.json
+jest.mock('../config/firebase', () => ({}));
+
 // Mock socket.io to avoid open handles and port conflicts
 jest.mock('socket.io', () => {
     return {
