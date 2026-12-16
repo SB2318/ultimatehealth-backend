@@ -179,7 +179,8 @@ module.exports.submitReport = expressAsyncHandler(
       if (commentId) {
         comment = await Comment.findById(commentId);
 
-        if (!comment || !comment.is_removed) {
+        // Only missing or already-removed comments are unavailable; active comments have is_removed === false.
+        if (!comment || comment.is_removed) {
           return res.status(404).json({ message: "Comment not found." });
         }
       }
@@ -618,15 +619,19 @@ module.exports.getAllReportsAgainstConvict = expressAsyncHandler(
 
     try {
 
+      // ReportAction stores moderation outcomes on `action_taken` (no `status` field exists in schema).
       const reports = await ReportAction.find({
-        convictId: req.userId, status: {
-          $in: [reportActionEnum.RESOLVED,
-          reportActionEnum.DISMISSED,
-          reportActionEnum.IGNORE,
-          reportActionEnum.WARN_CONVICT,
-          reportActionEnum.REMOVE_CONTENT,
-          reportActionEnum.BLOCK_CONVICT]
-        }
+        convictId: req.userId,
+        action_taken: {
+          $in: [
+            reportActionEnum.RESOLVED,
+            reportActionEnum.DISMISSED,
+            reportActionEnum.IGNORE,
+            reportActionEnum.WARN_CONVICT,
+            reportActionEnum.REMOVE_CONTENT,
+            reportActionEnum.BLOCK_CONVICT,
+          ],
+        },
       }).populate({
         path: 'reasonId',
         select: 'reason',
