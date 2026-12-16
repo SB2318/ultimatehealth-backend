@@ -6,6 +6,7 @@ const { generateHashPassword } = require('../services/security/encryptService');
 
 const createTestUser = async (overrides = {}) => {
   const defaultUser = {
+    uid: new mongoose.Types.ObjectId().toString(),
     user_name: 'Test User',
     user_handle: `testuser_${Date.now()}`,
     email: `test${Date.now()}@example.com`,
