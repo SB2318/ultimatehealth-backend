@@ -6,7 +6,8 @@ const axios = require('axios');
 jest.mock('axios');
 jest.mock('../../middleware/adminAuthenticateToken', () => (req, res, next) => {
   if (req.headers['x-test-admin'] === 'true') {
-    req.userId = new mongoose.Types.ObjectId();
+    // req.userId = new mongoose.Types.ObjectId();
+    req.userId = '000000000000000000000001'; // Mocked user ID for testing
     req.userRole = 'admin';
     return next();
   }
