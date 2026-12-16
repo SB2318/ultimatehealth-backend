@@ -1,8 +1,9 @@
 const request = require('supertest');
-const app = require('../server');
+const app = require('../index');
 const WellnessLog = require('../models/WellnessLog');
 const WellnessPlan = require('../models/WellnessPlan');
 const { createTestUser, getAuthTokensForUser } = require('./testUtils');
+const { generateWithKeyRotation } = require('../services/geminiService');
 
 // Mock geminiService
 jest.mock('../services/geminiService', () => ({
@@ -28,6 +29,24 @@ describe('Wellness API Tests', () => {
   beforeAll(async () => {
     user = await createTestUser();
     userTokens = await getAuthTokensForUser(user);
+  });
+
+  beforeEach(() => {
+    
+    generateWithKeyRotation.mockResolvedValue(JSON.stringify({
+      goals: {
+        dailySteps: 8000,
+        dailyActiveMinutes: 30,
+        dailyCaloriesBurned: 400,
+        dailySleepHours: 8,
+        dailyBreathingMinutes: 10,
+        dailyWaterMl: 2500
+      },
+      dailyTasks: ['Walk 8000 steps', 'Drink 2.5L water'],
+      focusAreas: ['Movement', 'Hydration'],
+      weeklyInsight: 'Keep hydrated and keep moving.',
+      warnings: []
+    }));
   });
 
   describe('POST /api/wellness/log', () => {
