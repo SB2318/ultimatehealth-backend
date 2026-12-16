@@ -27,7 +27,7 @@ describe('Wellness API Tests', () => {
 
   beforeAll(async () => {
     user = await createTestUser();
-    userTokens = getAuthTokensForUser(user);
+    userTokens = await getAuthTokensForUser(user);
   });
 
   describe('POST /api/wellness/log', () => {

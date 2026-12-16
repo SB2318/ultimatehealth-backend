@@ -8,7 +8,7 @@ describe('Glossary API Tests', () => {
 
   beforeAll(async () => {
     admin = await createTestAdmin();
-    adminTokens = getAuthTokensForAdmin(admin);
+    adminTokens = await getAuthTokensForAdmin(admin);
   });
 
   describe('POST /api/glossary', () => {

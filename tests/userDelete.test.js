@@ -9,10 +9,10 @@ describe('User Account Deletion Tests', () => {
 
   beforeAll(async () => {
     user1 = await createTestUser({ email: 'delete1@test.com' });
-    user1Tokens = getAuthTokensForUser(user1);
+    user1Tokens = await getAuthTokensForUser(user1);
     
     user2 = await createTestUser({ email: 'delete2@test.com' });
-    user2Tokens = getAuthTokensForUser(user2);
+    user2Tokens = await getAuthTokensForUser(user2);
   });
 
   describe('POST /api/user/deactivate (Soft Delete)', () => {
