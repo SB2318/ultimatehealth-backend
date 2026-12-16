@@ -2,16 +2,14 @@ const express = require('express');
 const request = require('supertest');
 const mongoose = require('mongoose');
 
-jest.mock('../middleware/adminAuthenticateToken', () =>
-    jest.fn((req, res, next) => {
-        if (!req.headers.authorization) {
-            return res.status(401).json({ error: 'No access token provided' });
-        }
-        req.userId = '64ea2f9c4a3f9c6b8b1d2345';
-        req.userRole = 'Moderator';
-        return next();
-    })
-);
+jest.mock('../middleware/adminAuthenticateToken', () => (req, res, next) => {
+    if (!req.headers.authorization) {
+        return res.status(401).json({ error: 'No access token provided' });
+    }
+    req.userId = '64ea2f9c4a3f9c6b8b1d2345';
+    req.userRole = 'Moderator';
+    return next();
+});
 
 jest.mock('../models/HealthResource', () => ({
     findById: jest.fn(),
