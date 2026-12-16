@@ -1,0 +1,73 @@
+name: Backend Quality & Test CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  quality-and-tests:
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run backend syntax check
+        run: |
+          node -e "
+            const fs = require('fs');
+            const path = require('path');
+            const vm = require('vm');
+            let errs = 0;
+            function walk(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (entry.name === 'node_modules' || entry.name === '.git') continue;
+                const fullPath = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  walk(fullPath);
+                } else if (entry.name.endsWith('.js')) {
+                  try {
+                    new vm.Script(fs.readFileSync(fullPath, 'utf8'), { filename: fullPath });
+                  } catch (e) {
+                    console.error('SYNTAX:', fullPath, e.message);
+                    errs++;
+                  }
+                }
+              }
+            }
+            ['controllers', 'routes', 'models', 'middleware', 'services', 'modules', 'config', 'utils', 'validators']
+              .forEach((d) => { if (fs.existsSync(d)) walk(d); });
+            if (errs > 0) process.exit(1);
+            console.log('Syntax check passed with 0 errors.');
+          "
+
+      - name: Run Jest test suite
+        env:
+          NODE_ENV: test
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: 6379
+          REDIS_URL: redis://127.0.0.1:6379
+        run: npm test

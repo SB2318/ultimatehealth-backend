@@ -1,6 +1,6 @@
 const request = require('supertest');
 const app = require('../server');
-const GlossaryTerm = require('../models/GlossaryTerm');
+const GlossaryTerm = require('../models/Glossary');
 const { createTestAdmin, getAuthTokensForAdmin } = require('./testUtils');
 
 describe('Glossary API Tests', () => {

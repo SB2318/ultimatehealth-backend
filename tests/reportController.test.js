@@ -61,6 +61,10 @@ function createMockRes() {
 describe('reportController.submitReport comment check (#20)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    ReportAction.mockImplementation(function (data) {
+      Object.assign(this, data);
+      this.save = jest.fn().mockResolvedValue(this);
+    });
   });
 
   it('allows reporting an active comment (is_removed: false)', async () => {

@@ -15,6 +15,7 @@
 [![Live Web Demo](https://img.shields.io/badge/Live%20Web%20Demo-4CAF50?style=for-the-badge&logo=globe&logoColor=white)](https://ultimatehealth.blog/web/en/)
 [![Android App](https://img.shields.io/badge/Android%20App-Play%20Store-34A853?style=for-the-badge&logo=googleplay&logoColor=white)](https://play.google.com/store/apps/details?id=com.anonymous.UltimateHealth)
 [![API Docs](https://img.shields.io/badge/API%20Docs-007ACC?style=for-the-badge&logo=swagger&logoColor=white)](https://ultimatehealth.blog/api/docs)
+[![Backend Quality & Test CI](https://github.com/SB2318/backend_ultimatehealth/actions/workflows/ci-quality.yml/badge.svg?style=for-the-badge)](https://github.com/SB2318/backend_ultimatehealth/actions/workflows/ci-quality.yml)
 
 </div>
 
