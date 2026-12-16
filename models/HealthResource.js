@@ -118,6 +118,90 @@ const healthResourceSchema = new mongoose.Schema(
                 default: null
             }
         },
+        discoveredItemId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: 'DiscoveredItem',
+            default: null
+        },
+        deadline: {
+            type: Date,
+            default: null,
+            index: true
+        },
+        organizer: {
+            type: String,
+            trim: true,
+            default: ''
+        },
+        applicationUrl: {
+            type: String,
+            trim: true,
+            default: ''
+        },
+        resourceType: {
+            type: String,
+            trim: true,
+            default: ''
+        },
+        keyDetails: {
+            type: [String],
+            default: []
+        },
+        location: {
+            city: { type: String, trim: true, default: null },
+            state: { type: String, trim: true, default: null },
+            country: { type: String, trim: true, default: 'India' },
+            coordinates: {
+                lat: { type: Number, default: null },
+                lng: { type: Number, default: null }
+            }
+        },
+        sourceUrl: {
+            type: String,
+            trim: true,
+            default: ''
+        },
+        normalizedSourceUrl: {
+            type: String,
+            trim: true,
+            index: true
+        },
+        contentHash: {
+            type: String,
+            index: true
+        },
+        sourceTrustLevel: {
+            type: String,
+            enum: ['HIGH', 'MEDIUM', 'LOW'],
+            default: 'MEDIUM'
+        },
+        verificationStatus: {
+            type: String,
+            enum: ['AI_PROCESSED', 'SOURCE_CHECKED', 'HUMAN_APPROVED', 'REJECTED', 'REVERIFICATION_REQUIRED'],
+            default: 'AI_PROCESSED'
+        },
+        publicationStatus: {
+            type: String,
+            enum: [
+                'DISCOVERED', 'EXTRACTED', 'CLASSIFIED', 'PENDING_VERIFICATION',
+                'APPROVED', 'PUBLISHED', 'EXPIRED', 'PROCESSING_FAILED',
+                'REJECTED', 'REVERIFICATION_REQUIRED'
+            ],
+            default: 'PENDING_VERIFICATION',
+            index: true
+        },
+        isSponsored: {
+            type: Boolean,
+            default: false
+        },
+        isDemo: {
+            type: Boolean,
+            default: false
+        },
+        lastVerifiedAt: {
+            type: Date,
+            default: null
+        },
         expiresAt: {
             type: Date,
             default: null,
