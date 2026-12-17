@@ -7,7 +7,7 @@ const { createTestUser, getAuthTokensForUser } = require('./testUtils');
 describe('User Account Deletion Tests', () => {
   let user1, user1Tokens, user2, user2Tokens;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     user1 = await createTestUser({ email: 'delete1@test.com' });
     user1Tokens = await getAuthTokensForUser(user1);
     

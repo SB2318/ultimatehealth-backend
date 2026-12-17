@@ -15,6 +15,18 @@ jest.mock('../config/database', () => ({
 // Mock Firebase so CI doesn't require gitignored firebase-admin-sdk.json
 jest.mock('../config/firebase', () => ({}));
 
+// Mock Redis so tests don't hang waiting for a local Redis server
+jest.mock('../config/redis', () => ({
+  get: jest.fn().mockResolvedValue(null),
+  set: jest.fn().mockResolvedValue('OK'),
+  setex: jest.fn().mockResolvedValue('OK'),
+  del: jest.fn().mockResolvedValue(1),
+  keys: jest.fn().mockResolvedValue([]),
+  on: jest.fn(),
+  quit: jest.fn().mockResolvedValue('OK'),
+  disconnect: jest.fn()
+}));
+
 // Mock socket.io to avoid open handles and port conflicts
 jest.mock('socket.io', () => {
     return {

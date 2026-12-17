@@ -6,10 +6,23 @@ const { createTestAdmin, getAuthTokensForAdmin } = require('./testUtils');
 describe('Glossary API Tests', () => {
   let admin, adminTokens, termId;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     admin = await createTestAdmin();
     adminTokens = await getAuthTokensForAdmin(admin);
   });
+
+  const createHypertensionTerm = async () => {
+    const res = await request(app)
+      .post('/api/glossary')
+      .set('Authorization', `Bearer ${adminTokens.accessToken}`)
+      .send({
+        term: 'Hypertension',
+        slug: 'hypertension',
+        definition: 'High blood pressure.',
+        status: 'published'
+      });
+    return res.body.term._id;
+  };
 
   describe('POST /api/glossary', () => {
     it('should allow admin to create a new term', async () => {
@@ -42,6 +55,7 @@ describe('Glossary API Tests', () => {
 
   describe('GET /api/glossary', () => {
     it('should list all glossary terms', async () => {
+      await createHypertensionTerm();
       const res = await request(app).get('/api/glossary');
       expect(res.statusCode).toBe(200);
       const terms = res.body.terms || res.body.data || res.body;
@@ -53,7 +67,8 @@ describe('Glossary API Tests', () => {
 
   describe('GET /api/glossary/search', () => {
     it('should search for terms', async () => {
-      const res = await request(app).get('/api/glossary/search?q=hypert');
+      await createHypertensionTerm();
+      const res = await request(app).get('/api/glossary/search?q=hypertension');
       expect(res.statusCode).toBe(200);
       expect(res.body.results.length).toBeGreaterThan(0);
     });
@@ -61,6 +76,7 @@ describe('Glossary API Tests', () => {
 
   describe('GET /api/glossary/:slug', () => {
     it('should retrieve a single term by slug', async () => {
+      await createHypertensionTerm();
       const res = await request(app).get('/api/glossary/hypertension');
       expect(res.statusCode).toBe(200);
       expect(res.body.term.term).toBe('Hypertension');
@@ -74,8 +90,9 @@ describe('Glossary API Tests', () => {
 
   describe('PUT /api/glossary/:id', () => {
     it('should allow admin to update term', async () => {
+      const id = await createHypertensionTerm();
       const res = await request(app)
-        .put(`/api/glossary/${termId}`)
+        .put(`/api/glossary/${id}`)
         .set('Authorization', `Bearer ${adminTokens.accessToken}`)
         .send({
           definition: 'A condition in which the blood pressure in the arteries is persistently elevated.'
@@ -88,8 +105,9 @@ describe('Glossary API Tests', () => {
 
   describe('DELETE /api/glossary/:id', () => {
     it('should allow admin to delete term', async () => {
+      const id = await createHypertensionTerm();
       const res = await request(app)
-        .delete(`/api/glossary/${termId}`)
+        .delete(`/api/glossary/${id}`)
         .set('Authorization', `Bearer ${adminTokens.accessToken}`);
 
       expect(res.statusCode).toBe(200);

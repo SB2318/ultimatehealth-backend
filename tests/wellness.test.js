@@ -26,13 +26,9 @@ jest.mock('../services/geminiService', () => ({
 describe('Wellness API Tests', () => {
   let user, userTokens;
 
-  beforeAll(async () => {
+  beforeEach(async () => {
     user = await createTestUser();
     userTokens = await getAuthTokensForUser(user);
-  });
-
-  beforeEach(() => {
-    
     generateWithKeyRotation.mockResolvedValue(JSON.stringify({
       goals: {
         dailySteps: 8000,
@@ -68,6 +64,17 @@ describe('Wellness API Tests', () => {
     });
 
     it('should update existing metrics for the same date', async () => {
+      await request(app)
+        .post('/api/wellness/log')
+        .set('Authorization', `Bearer ${userTokens.accessToken}`)
+        .send({
+          date: '2026-07-08',
+          metrics: {
+            steps: 5000,
+            waterMl: 1500
+          }
+        });
+
       const res = await request(app)
         .post('/api/wellness/log')
         .set('Authorization', `Bearer ${userTokens.accessToken}`)
@@ -88,6 +95,18 @@ describe('Wellness API Tests', () => {
 
   describe('GET /api/wellness/weekly', () => {
     it('should return weekly metrics', async () => {
+      const today = new Date().toISOString().split('T')[0];
+      await request(app)
+        .post('/api/wellness/log')
+        .set('Authorization', `Bearer ${userTokens.accessToken}`)
+        .send({
+          date: today,
+          metrics: {
+            steps: 5000,
+            waterMl: 2000
+          }
+        });
+
       const res = await request(app)
         .get('/api/wellness/weekly')
         .set('Authorization', `Bearer ${userTokens.accessToken}`);
@@ -114,6 +133,10 @@ describe('Wellness API Tests', () => {
 
   describe('GET /api/wellness/plan', () => {
     it('should get the latest active plan', async () => {
+      await request(app)
+        .post('/api/wellness/plan/generate')
+        .set('Authorization', `Bearer ${userTokens.accessToken}`);
+
       const res = await request(app)
         .get('/api/wellness/plan')
         .set('Authorization', `Bearer ${userTokens.accessToken}`);
@@ -127,6 +150,10 @@ describe('Wellness API Tests', () => {
 
   describe('GET /api/wellness/plan/history', () => {
     it('should get a paginated history of plans', async () => {
+      await request(app)
+        .post('/api/wellness/plan/generate')
+        .set('Authorization', `Bearer ${userTokens.accessToken}`);
+
       const res = await request(app)
         .get('/api/wellness/plan/history')
         .set('Authorization', `Bearer ${userTokens.accessToken}`);
