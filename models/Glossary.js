@@ -59,7 +59,7 @@ const glossarySchema = new Schema({
   },
   reviewerId: {
     type: Schema.Types.ObjectId,
-    ref: 'Admin',
+    ref: 'admin',
     default: null,
     index: true,
   },
