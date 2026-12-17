@@ -72,7 +72,7 @@ beforeAll(async () => {
   process.env.NODE_ENV = 'test';
 
   await mongoose.connect(mongoUri);
-}, 30000); // increased timeout for MongoMemoryServer startup
+}, 120000); // increased timeout for MongoMemoryServer binary download/startup in CI
 
 afterAll(async () => {
   if (mongoose.connection) {

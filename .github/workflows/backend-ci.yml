@@ -59,4 +59,4 @@ jobs:
           NODE_ENV: test
           JWT_ACCESS_SECRET: ci-test-access-secret
           JWT_REFRESH_SECRET: ci-test-refresh-secret
-        run: npm test
+        run: npm test -- --runInBand

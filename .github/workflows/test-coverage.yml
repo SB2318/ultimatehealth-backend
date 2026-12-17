@@ -40,7 +40,7 @@ jobs:
           NODE_ENV: test
           JWT_ACCESS_SECRET: ci-test-access-secret
           JWT_REFRESH_SECRET: ci-test-refresh-secret
-        run: npx jest --coverage --coverageReporters=text --coverageReporters=lcov --coverageReporters=json-summary --detectOpenHandles --forceExit
+        run: npx jest --runInBand --coverage --coverageReporters=text --coverageReporters=lcov --coverageReporters=json-summary --detectOpenHandles --forceExit
 
       - name: Upload coverage artifacts
         if: always()
