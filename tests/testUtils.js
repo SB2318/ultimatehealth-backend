@@ -27,6 +27,7 @@ const createTestAdmin = async (overrides = {}) => {
     email: `admin${Date.now()}@example.com`,
     password: await generateHashPassword('AdminPass123!'),
     isVerified: true,
+    signature_url: 'https://example.com/sig.png',
     permissions: ['ALL'],
     ...overrides
   };

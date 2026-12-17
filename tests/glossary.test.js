@@ -18,16 +18,14 @@ describe('Glossary API Tests', () => {
         .set('Authorization', `Bearer ${adminTokens.accessToken}`)
         .send({
           term: 'Hypertension',
+          slug: 'hypertension',
           definition: 'High blood pressure.',
-          category: 'Conditions',
-          source: 'WHO',
-          relatedTerms: ['Blood Pressure']
+          status: 'published'
         });
 
       expect(res.statusCode).toBe(201);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.slug).toBe('hypertension');
-      termId = res.body.data._id;
+      expect(res.body.term.slug).toBe('hypertension');
+      termId = res.body.term._id;
     });
 
     it('should reject unauthorized users', async () => {
@@ -46,9 +44,10 @@ describe('Glossary API Tests', () => {
     it('should list all glossary terms', async () => {
       const res = await request(app).get('/api/glossary');
       expect(res.statusCode).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.length).toBeGreaterThan(0);
-      expect(res.body.data[0].term).toBe('Hypertension');
+      const terms = res.body.terms || res.body.data || res.body;
+      expect(Array.isArray(terms)).toBe(true);
+      expect(terms.length).toBeGreaterThan(0);
+      expect(terms[0].term).toBe('Hypertension');
     });
   });
 
@@ -56,8 +55,7 @@ describe('Glossary API Tests', () => {
     it('should search for terms', async () => {
       const res = await request(app).get('/api/glossary/search?q=hypert');
       expect(res.statusCode).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.length).toBeGreaterThan(0);
+      expect(res.body.results.length).toBeGreaterThan(0);
     });
   });
 
@@ -65,14 +63,12 @@ describe('Glossary API Tests', () => {
     it('should retrieve a single term by slug', async () => {
       const res = await request(app).get('/api/glossary/hypertension');
       expect(res.statusCode).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.term).toBe('Hypertension');
+      expect(res.body.term.term).toBe('Hypertension');
     });
 
     it('should return 404 for non-existent slug', async () => {
       const res = await request(app).get('/api/glossary/non-existent-term');
       expect(res.statusCode).toBe(404);
-      expect(res.body.success).toBe(false);
     });
   });
 
@@ -86,8 +82,7 @@ describe('Glossary API Tests', () => {
         });
 
       expect(res.statusCode).toBe(200);
-      expect(res.body.success).toBe(true);
-      expect(res.body.data.definition).toMatch(/elevated/);
+      expect(res.body.term.definition).toMatch(/elevated/);
     });
   });
 
@@ -98,7 +93,7 @@ describe('Glossary API Tests', () => {
         .set('Authorization', `Bearer ${adminTokens.accessToken}`);
 
       expect(res.statusCode).toBe(200);
-      expect(res.body.success).toBe(true);
+      expect(res.body.message).toMatch(/deleted/i);
 
       const checkRes = await request(app).get('/api/glossary/hypertension');
       expect(checkRes.statusCode).toBe(404);

@@ -1,5 +1,5 @@
 const request = require('supertest');
-const app = require('../index');
+const app = require('../server');
 const WellnessLog = require('../models/WellnessLog');
 const WellnessPlan = require('../models/WellnessPlan');
 const { createTestUser, getAuthTokensForUser } = require('./testUtils');
