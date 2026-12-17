@@ -64,7 +64,11 @@ jest.mock('kafkajs', () => {
 });
 
 beforeAll(async () => {
-  mongoServer = await MongoMemoryServer.create();
+  mongoServer = await MongoMemoryServer.create({
+    binary: {
+      version: process.env.MONGOMS_VERSION || '7.0.14'
+    }
+  });
   const mongoUri = mongoServer.getUri();
   
   process.env.JWT_ACCESS_SECRET = 'test-secret';
