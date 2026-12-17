@@ -1,0 +1,62 @@
+name: Backend CI
+
+on:
+  push:
+    branches:
+      - main
+      - development
+  pull_request:
+    branches:
+      - main
+      - development
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: Build, Syntax & Test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24.x'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint if configured
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && p.scripts.lint ? 0 : 1)"; then
+            npm run lint
+          else
+            echo "No lint script configured in package.json; skipping ESLint."
+          fi
+
+      - name: Run formatting check if configured
+        run: |
+          if node -e "const p=require('./package.json'); process.exit(p.scripts && (p.scripts['format:check'] || p.scripts.format) ? 0 : 1)"; then
+            npm run format:check || npm run format
+          else
+            echo "No formatting script configured in package.json; skipping format check."
+          fi
+
+      - name: Verify entry point syntax
+        run: node --check index.js && node --check server.js
+
+      - name: Run unit & integration tests
+        env:
+          NODE_ENV: test
+          JWT_ACCESS_SECRET: ci-test-access-secret
+          JWT_REFRESH_SECRET: ci-test-refresh-secret
+        run: npm test
