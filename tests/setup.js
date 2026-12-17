@@ -27,6 +27,11 @@ jest.mock('../config/redis', () => ({
   disconnect: jest.fn()
 }));
 
+// Mock puppeteer to avoid ESM/CommonJS issues in Jest
+jest.mock('puppeteer', () => ({
+  launch: jest.fn()
+}));
+
 // Mock socket.io to avoid open handles and port conflicts
 jest.mock('socket.io', () => {
     return {
