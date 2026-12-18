@@ -81,11 +81,7 @@ const authenticateToken = async (req, res, next) => {
       return res.status(401).json({ error: 'No access token provided' });
     }
    
-    // Refresh call from mobile , access call from web, or automatic detection
-    const isRefreshCall = req.headers['x-token-type'] === 'refresh';
-    const decoded = isRefreshCall
-      ? await verifyRefreshToken(token)
-      : await verifyAnyToken(token);
+    const decoded = await verifyAnyToken(token);
 
     req.userId = decoded.userId;
     req.userRole = decoded.role || 'user';

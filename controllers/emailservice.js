@@ -54,13 +54,14 @@ const sendVerificationEmail = (email, token, isAdmin=false) => {
   cache.put(cooldownKey, true, cooldownTime * 1000);
 
   const baseUrl = (process.env.PROD_URL || process.env.BASE_URL || "https://ultimatehealth.blog").replace(/\/$/, "");
-  const url = `${baseUrl}/api/user/verifyEmail?token=${token}&isAdmin=${isAdmin}`;
-  console.log("URL", url);
+  const url = `${baseUrl}/api/user/verifyEmail?token=${encodeURIComponent(token)}&isAdmin=${encodeURIComponent(Boolean(isAdmin))}`;
+  const safeUrl = url.replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  console.log("URL", String(url).replace(/[\r\n]/g, ''));
   const mailOptions = {
     from: process.env.EMAIL_USER,
     to: email,
     subject: "Email Verification",
-    html: `<h3>Please verify your email by clicking the link below:</h3><a href="${url}">${url}</a>`,
+    html: `<h3>Please verify your email by clicking the link below:</h3><a href="${safeUrl}">${safeUrl}</a>`,
   };
 
   transporter.sendMail(mailOptions, (err, info) => {
@@ -147,15 +148,16 @@ const sendContributorVerificationEmail = (email, password) => {
 const Sendverifymail = async (req, res) => {
   const { email, token, isAdmin } = req.body;
 
-  if (!email || !token) {
+  if (typeof email !== 'string' || !email.trim() || !token) {
     return res.status(400).json({ message: "Email and token are required" });
   }
-  console.log("Verify email admin", isAdmin);
+  const safeEmail = String(email);
+  console.log("Verify email admin", Boolean(isAdmin));
   let user;
   if (isAdmin) {
-    user = await admin.findOne({ email });
+    user = await admin.findOne({ email: safeEmail });
   } else {
-    user = await UnverifiedUser.findOne({ email: email });
+    user = await UnverifiedUser.findOne({ email: safeEmail });
   }
 
   const cooldownKey = `verification-email:${email}`;

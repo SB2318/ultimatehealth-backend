@@ -49,8 +49,12 @@ app.use(compression()); // Compress response bodies
 app.use(express.json()); // Parse incoming JSON requests
 
 // Enable CORS (with appropriate configuration)
+const allowedOrigins = process.env.CORS_ORIGIN
+    ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
+    : ['http://localhost:3000'];
+
 app.use(cors({
-    origin: '*', // Allow all origins (be careful with this in production)
+    origin: allowedOrigins,
     methods: ['GET', 'POST', 'PUT', 'DELETE']
 }));
 

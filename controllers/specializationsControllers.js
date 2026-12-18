@@ -66,9 +66,9 @@ module.exports.getSpecializations = async (req, res) => {
     const { name, id } = req.query;
     let specialization;
 
-    if (name) {
+    if (name && typeof name === 'string') {
       // Find the specialization by name
-      specialization = await SpecializationsModel.findOne({ name }).populate('contributed_by').exec();
+      specialization = await SpecializationsModel.findOne({ name: String(name) }).populate('contributed_by').exec();
     } else if (id && mongoose.Types.ObjectId.isValid(id)) {
       // Find the specialization by ID
       specialization = await SpecializationsModel.findById(id).populate('contributed_by').exec();
@@ -113,9 +113,10 @@ module.exports.updateDoctorSpecializations = async (req, res) => {
         .status(400)
         .json({ error: "One or more doctor IDs are not valid doctors" });
     }
+    const sanitizedDoctorIds = Array.isArray(doctor_ids) ? doctor_ids.map((docId) => String(docId)) : [];
     const updatedDoctorSpecializations =
-      await SpecializationsModel.findByIdAndUpdate(id, {
-        doctor_ids: doctor_ids,
+      await SpecializationsModel.findByIdAndUpdate(String(id), {
+        doctor_ids: sanitizedDoctorIds,
         countOfExistingDoctors: doctors.length,
         last_updated_at: Date.now()
       });

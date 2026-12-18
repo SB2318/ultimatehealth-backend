@@ -238,7 +238,7 @@ io.on('connection', (socket) => {
     const logSecurityEvent = (action, userId, details = {}) => {
         const timestamp = new Date().toISOString();
         const authStatus = socket.isAuthenticated ? '✅ AUTH' : '⚠️  UNAUTH';
-        console.log(`[${timestamp}] ${authStatus} | Socket: ${socket.id} | User: ${userId || 'anonymous'} | Action: ${action}`, details);
+        console.log('[%s] %s | Socket: %s | User: %s | Action: %s', timestamp, authStatus, socket.id, userId || 'anonymous', action, details);
     };
 
     // Room management helper functions
@@ -252,7 +252,7 @@ io.on('connection', (socket) => {
         const roomName = getRoomName(articleId, podcastId);
         if (roomName) {
             socket.join(roomName);
-            console.log(`Socket ${socket.id} joined room: ${roomName}`);
+            console.log('Socket %s joined room: %s', socket.id, String(roomName).replace(/[\r\n]/g, ''));
         }
         return roomName;
     };
@@ -1499,7 +1499,7 @@ io.on('connection', (socket) => {
         const roomName = getRoomName(articleId, podcastId);
         if (roomName) {
             socket.leave(roomName);
-            console.log(`Socket ${socket.id} left room: ${roomName}`);
+            console.log('Socket %s left room: %s', socket.id, String(roomName).replace(/[\r\n]/g, ''));
             socket.emit('room-left', { room: roomName });
         }
     });

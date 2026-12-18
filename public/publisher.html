@@ -662,7 +662,18 @@
 
   function updatePreview() {
     const html = document.getElementById('htmlInput').value;
-    document.getElementById('previewArea').innerHTML = html || '<em>HTML content preview will render here...</em>';
+    const previewArea = document.getElementById('previewArea');
+    if (!html) {
+      previewArea.innerHTML = '<em>HTML content preview will render here...</em>';
+      return;
+    }
+    const iframe = document.createElement('iframe');
+    iframe.setAttribute('sandbox', '');
+    iframe.style.width = '100%';
+    iframe.style.height = '100%';
+    iframe.style.border = 'none';
+    iframe.srcdoc = html;
+    previewArea.replaceChildren(iframe);
   }
 
   function showStatus(msg, isSuccess) {

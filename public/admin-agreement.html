@@ -898,7 +898,8 @@
                  // Optionally auto-redirect
                  setTimeout(() => {
                    const urlParams = new URLSearchParams(window.location.search);
-                   const redirectUrl = urlParams.get('redirect') || '/admin/dashboard';
+                   const rawRedirect = urlParams.get('redirect') || '';
+                   const redirectUrl = (rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')) ? rawRedirect : '/admin/dashboard';
                    window.location.href = redirectUrl;
                  }, 3000);
                }

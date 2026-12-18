@@ -19,6 +19,16 @@ const AdminApplicant = require("../models/admin/adminApplicantModel");
 const jwt = require('jsonwebtoken');
 const { verifyAccessToken, verifyAnyToken } = require('../services/security/tokenService');
 
+const UPLOADS_DIR = path.resolve(__dirname, '..', 'uploads');
+
+const resolveUploadPath = (filePath) => {
+    const resolved = path.resolve(filePath);
+    if (!resolved.startsWith(UPLOADS_DIR + path.sep)) {
+        throw new Error('Invalid upload file path');
+    }
+    return resolved;
+};
+
 const getAuthAdminFromReq = async (req) => {
     try {
         const rawAuth = req.headers['authorization'] || req.headers['Authorization'];
@@ -226,7 +236,7 @@ const uploadFile = async (req, res) => {
     if (!file) {
         return res.status(400).json({ message: 'No file uploaded.' });
     }
-    console.log("Here comessss", file.mimetype, file.size);
+    console.log("Here comessss", String(file.mimetype).replace(/[\r\n]/g, ''), Number(file.size));
 
     try {
         // Handle Image file upload
@@ -271,7 +281,7 @@ const uploadFile = async (req, res) => {
                     });
                     */
 
-                    fs.unlink(file.path, (err) => {
+                    fs.unlink(resolveUploadPath(file.path), (err) => {
                         if (err) console.error('Unlink error', err);
                     });
 
@@ -279,17 +289,18 @@ const uploadFile = async (req, res) => {
                 });
         } else if (file.mimetype === 'text/html') {
             // Handle html file upload
+            const safeFilePath = resolveUploadPath(file.path);
             const params = {
                 Bucket: process.env.BUCKET_NAME,
                 Key: `${file.originalname}`, // Keep original extension, unique file name needed
-                Body: fs.createReadStream(file.path), // Use stream for larger files
+                Body: fs.createReadStream(safeFilePath), // Use stream for larger files
                 ContentType: 'text/html; charset=UTF-8'
             };
 
             const command = new PutObjectCommand(params);
             await s3Client.send(command);
 
-            fs.unlink(file.path, (err) => {
+            fs.unlink(safeFilePath, (err) => {
                 if (err) console.error('Unlink error', err);
             });
 
@@ -328,7 +339,8 @@ const uploadFile = async (req, res) => {
 
             const uploadUrl = await getSignedUrl(s3Client, command, { expiresIn: 900 });
 
-            const buffer = fs.readFileSync(file.path);
+            const safeFilePath = resolveUploadPath(file.path);
+            const buffer = fs.readFileSync(safeFilePath);
 
             await axios.put(uploadUrl, buffer, {
                 headers: {
@@ -338,7 +350,7 @@ const uploadFile = async (req, res) => {
                 maxBodyLength: Infinity,
             });
 
-            fs.unlink(file.path, (err) => {
+            fs.unlink(safeFilePath, (err) => {
                 if (err) console.error('Unlink error', err);
             });
             /*
@@ -716,7 +728,7 @@ const getFile = async (req, res) => {
         }
 
         if (!process.env.BUCKET_NAME || (!s3AccessKey && !process.env.AWS_PROFILE)) {
-            console.warn("⚠️ S3 storage credentials or BUCKET_NAME not configured. Cannot fetch file:", key);
+            console.warn("⚠️ S3 storage credentials or BUCKET_NAME not configured. Cannot fetch file:", String(key).replace(/[\r\n]/g, ''));
             return res.status(503).json({ message: "Storage service temporarily unavailable: credentials missing" });
         }
 
@@ -766,7 +778,7 @@ const deleteFile = async (req, res) => {
         const key = decodeURIComponent(rawKey);
 
         if (!process.env.BUCKET_NAME || (!s3AccessKey && !process.env.AWS_PROFILE)) {
-            console.warn("⚠️ S3 storage credentials or BUCKET_NAME not configured. Cannot delete file:", key);
+            console.warn("⚠️ S3 storage credentials or BUCKET_NAME not configured. Cannot delete file:", String(key).replace(/[\r\n]/g, ''));
             return res.status(503).json({ message: "Storage service temporarily unavailable: credentials missing" });
         }
 
@@ -780,7 +792,7 @@ const deleteFile = async (req, res) => {
         res.status(200).send({ message: 'File deleted successfully', key });
     } catch (err) {
         console.log("Error deleting file:", err);
-        return res.status(500).send(err);
+        return res.status(500).json({ message: 'Error deleting file' });
     }
 };
 
@@ -815,8 +827,9 @@ const uploadFileToPocketBase = expressAsyncHandler(
             }
 
             // create html file
-            const fileName = `${title?.replace(/\s+/g, '_') || 'file'}.html`;
-            const filePath = path.join(os.tmpdir(), fileName);
+            const fileName = `${(title || 'file').replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uh-html-'));
+            const filePath = path.join(tmpDir, fileName);
             fs.writeFileSync(filePath, htmlContent, 'utf8');
 
             const formData = new FormData();
@@ -872,8 +885,9 @@ const uploadHTMLToPocketBase = expressAsyncHandler(
             const htmlContent = fs.readFileSync(uploadedFile.path, 'utf8');
 
 
-            const fileName = `${title?.replace(/\s+/g, '_') || 'file'}.html`;
-            const filePath = path.join(os.tmpdir(), fileName);
+            const fileName = `${(title || 'file').replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uh-html-'));
+            const filePath = path.join(tmpDir, fileName);
             fs.writeFileSync(filePath, htmlContent, 'utf8');
 
 
@@ -955,8 +969,9 @@ const uploadImprovementFileToPocketbase = expressAsyncHandler(
             formData.append('improvement_id', improvement_id);
 
             // Create Html file
-            const fileName = `${title?.replace(/\s+/g, '_') || 'file'}.html`;
-            const filePath = path.join(os.tmpdir(), fileName);
+            const fileName = `${(title || 'file').replace(/[^a-zA-Z0-9_-]/g, '_')}.html`;
+            const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'uh-html-'));
+            const filePath = path.join(tmpDir, fileName);
             fs.writeFileSync(filePath, htmlContent, 'utf8');
 
             const file = await fileFromPath(filePath);

@@ -39,7 +39,7 @@ const checkArticleOwnership = async (req, res, next) => {
   try {
     const article = !isNaN(Number(articleId))
       ? await Article.findById(Number(articleId))
-      : await Article.findOne({ pb_recordId: articleId });
+      : await Article.findOne({ pb_recordId: String(articleId) });
 
     if (!article || article.is_removed) {
       return res.status(404).json({ message: "Article not found" });

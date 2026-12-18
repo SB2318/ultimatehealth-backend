@@ -1410,7 +1410,7 @@
             }
          } catch (error) {
             console.error("API Error:", error);
-            window.location.href = `mailto:ultimate.health25@gmail.com?subject=TestFlight Request&body=I would like to be a tester. My email is: ${email}`;
+            window.location.href = `mailto:ultimate.health25@gmail.com?subject=TestFlight Request&body=${encodeURIComponent(`I would like to be a tester. My email is: ${email}`)}`;
             showSuccess();
          }
       }

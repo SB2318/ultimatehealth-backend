@@ -49,12 +49,14 @@ const getPublicHealthResources = async (req, res) => {
             queryConditions.country = { $in: [detectedCountry, 'GLOBAL'] };
         }
 
+        const escapeRegex = (str) => String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
         if (category) {
-            queryConditions.category = { $regex: new RegExp(`^${category.trim()}$`, 'i') };
+            queryConditions.category = { $regex: new RegExp(`^${escapeRegex(category.trim())}$`, 'i') };
         }
 
         if (region) {
-            queryConditions.region = { $regex: new RegExp(`^${region.trim()}$`, 'i') };
+            queryConditions.region = { $regex: new RegExp(`^${escapeRegex(region.trim())}$`, 'i') };
         }
 
         if (language) {
@@ -75,7 +77,7 @@ const getPublicHealthResources = async (req, res) => {
 
         const searchText = (search || q || '').trim();
         if (searchText) {
-            const regex = new RegExp(searchText, 'i');
+            const regex = new RegExp(escapeRegex(searchText), 'i');
             queryConditions.$or = [
                 { title: regex },
                 { description: regex },
